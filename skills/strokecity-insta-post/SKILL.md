@@ -1,6 +1,6 @@
 ---
 name: "strokecity-insta-post"
-description: "Make on-brand Stroke City FC Instagram posts, Reels, stories and carousels (score cards, matchday, signings, video slides, and editorial words-behind-the-players photo posts, good-vibes carousels, weather/called-off posts) in the editorial purple/gold/carbon style: full-bleed photos, huge type behind the players, no banners or frames."
+description: "Make on-brand Stroke City FC Instagram posts, Reels, stories and carousels (score cards, matchday, signings, video slides, and editorial words-behind-the-players photo posts, good-vibes carousels, weather/called-off posts, and a matching cover image for every Reel) in the editorial purple/gold/carbon style: full-bleed photos, huge type behind the players, no banners or frames."
 ---
 
 # /strokecity-insta-post
@@ -74,6 +74,7 @@ Cheeky, laddish, self-aware double-entendre (the club name is the joke). Keep it
 5. **Composite** with ffmpeg (section 5), or animate and assemble with EffectCraft and FilmCraft (section 7).
 6. **Check every output.** Read a downscaled frame or a contact sheet. Look for text touching the canvas edge, words orphaned on their own line, faces covered, and progress bars that don't animate. Fix, re-render and check again before sending.
 7. **Deliver** with SendUserFile, plus a ready-to-paste caption in the brand voice and one-line posting tips (crop/cover warnings). When an engine was used, also deliver its project file (`.ecproj` / `.fcproj` / `.psd` / `.lcpreset`) so the user can tweak it in the app.
+   **Every Reel also ships a cover** (format I): `cover.png` (1080x1920) + `cover-grid-preview.jpg` (its 3:4 grid crop), saved next to the Reel.
 
 ---
 
@@ -88,7 +89,7 @@ Full-bleed team or action photo with the top shade. Kicker `FULL TIME · SUNDAY 
 Format G with the result in the kicker (`STROKE CITY <gold>5–3</gold> FC BPM`) and a pun or feeling as the headline (`BPM / STROKED.`). Footer shows the slide counter `01 / 05`. *With LightCraft: grade the photo with the club preset first.*
 
 ### C. Matchday Reel (9:16, from a supplied clip)
-The clip goes **full-bleed 1080x1920** (crop to fill, never a window). Top shade + crest + `MATCHDAY` headline (gold, ~220px) in the top safe zone (y 250–700), `STROKE CITY vs OPP` kicker. Bottom fade with the big outlined kick-off time on the left and `TOMORROW` / `SUNDAY 1 NOV · KICK-OFF` / `COME DOWN & SUPPORT THE BOYS` (lilac glow) on the right, inside y < 1600. On the cover frame, put `MATCHDAY` behind a cut-out player. Warn that the profile grid crops the top and bottom, so set the cover with "Edit cover".
+The clip goes **full-bleed 1080x1920** (crop to fill, never a window). Top shade + crest + `MATCHDAY` headline (gold, ~220px) in the top safe zone (y 250–700), `STROKE CITY vs OPP` kicker. Bottom fade with the big outlined kick-off time on the left and `TOMORROW` / `SUNDAY 1 NOV · KICK-OFF` / `COME DOWN & SUPPORT THE BOYS` (lilac glow) on the right, inside y < 1600. Make its cover with format I (not a frame of the video), and tell the user to set it with "Edit cover".
 
 ### D. Story (9:16) with a landscape clip
 Fill the canvas with a **blurred, darkened, graded copy** of the clip; the sharp clip sits full-width (1080x608 at y540) with soft feathered edges (no gold rules). Title in the safe zone above it: kicker `STROKE CITY PRESENTS`, big gold title (`THE BPM STROKE-DOWN`), subtitle `STROKE CITY VS FC BPM`. Optional music-player card under the clip as a frosted-glass panel (backdrop blur, 12% white, no border): crest art, track title + gold `E` badge, `STROKE CITY FT. THE BOYS`, `▶ NOW PLAYING`, animated gold progress bar with a live `MM:SS` counter (section 5). Footer CTA (`COME WATCH THE STROKE-DOWN` / `TOMORROW · 13:30 KICK-OFF`). Suggest an @mention sticker of the opponent and a poll. Keep it **marketing the game**, not a diss.
@@ -155,6 +156,36 @@ Format G with the weather *built into the photo*. **Example:** `examples/format-
 **Higgsfield gate:** only if the PhotoCraft frost doesn't convince, quote the cheapest image-edit model for a *pitch-only* plate (people masked back in from the original), ask first, and never regenerate people.
 
 
+### I. Reel cover (every Reel, and retro-fitting old ones)
+Why: the profile grid crops Reels to 3:4, and covers made from video frames had text at different sizes and positions, so the grid looked messy next to the 4:5 feed posts. Format I is one fixed cover template in the editorial look, so every Reel tile matches the feed. **Templates:** `templates/reel-cover.html` + `templates/render-cover.mjs`. **Example:** `examples/format-I-reel-covers-grid.jpg` (2026-12-05: six covers in a mock profile grid next to the feed posts).
+
+**Naming rule (Taner):** a cover is named after **the game the Reel is about** (fixture, date, score or kick-off), never the Reel's own title. "Who is he?" became `MATCHDAY · STROKE CITY vs JJ BRUCKOFF`. Only a Reel with no game gets its own title (`THE AURA`).
+
+**Fixed type scale** (all text in y 300–1180; empty slots collapse upward; any line wider than 960px shrinks to fit, never grows):
+| Slot | Example | Style |
+|---|---|---|
+| Crest | | 84x98 at y 300, purple glow |
+| Kicker | `STROKE CITY <b>vs</b> JJ BRUCKOFF` | Bebas 60 white, `<b>` = gold |
+| Detail | `SUNDAY 15 NOV · KICK-OFF` / `SUNDAY LEAGUE` | Barlow 600 26px, `.3em` |
+| Headline | `FULL TIME` / `MATCHDAY` / `STROKENHEIMER` | Bebas 190 gold gradient + glow, one line |
+| Number | `2–6`, `15:00` | 260px purple with 6px gold outline |
+| Rule + caption | `That's tough, boys.` | neon rule 150px, Barlow 600 40px |
+| Hashtag | `#GETSTROKED` (default) | Barlow 600 28px lilac glow |
+
+**Photo:** a full-bleed, lightly graded frame **from the Reel itself** (ffmpeg: `scale=1080:1920:flags=lanczos,curves=all='0/0.035 0.5/0.5 1/0.97',colorbalance=bs=0.025,eq=saturation=0.95,noise=alls=5:allf=u`). Use the raw clip rather than the edit when the edit has burned-in captions. Faces must sit **below y 1180**, because the text block fills the top. When the subject is high in the frame, set `dy` (px) to slide the photo down: its top fades into a blurred copy of itself. Raise `fade` (default 280, in the photo's own pixels) to hide a burned-in badge near the top. A dark purple shade runs to about y 1250 so the type always reads. Only `People/strokers` faces may be prominent; never pick a frame featuring Osian, Theo or Zanny.
+
+**Render** (from the session folder with `node_modules`, Node 22):
+```bash
+cat > spec.json <<'J'
+{"photo":"frame.png","dy":660,"kicker":"STROKE CITY <b>vs</b> JJ BRUCKOFF","detail":"SUNDAY 15 NOV · KICK-OFF","headline":"MATCHDAY","number":"15:00","caption":"Kick-off on the stroke of three."}
+J
+CHROME=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1) node <skill>/templates/render-cover.mjs spec.json cover.png
+ffmpeg -y -i cover.png -vf "crop=1080:1440:0:240,scale=540:720" cover-grid-preview.jpg
+```
+**Check:** read `cover-grid-preview.jpg`. All text must be whole, no face may be under text, and nothing may sit where the view count (bottom-left) or Reel icon (top-right) goes. For several covers, also make a mock 3-column grid with existing feed tiles and check that crest, kicker and headline line up across tiles.
+
+**Posting:** on the Reel, ⋯ → Edit → Edit cover → add from camera roll → `cover.png`, and keep the centred profile-grid crop. This works on already-posted Reels, so old Reels can be retro-fitted.
+
 ---
 
 ## 5. ffmpeg recipes (tested)
@@ -192,7 +223,7 @@ Make the static total-duration label use the same `MM:SS` format as the counter.
 
 - **Always bound looped inputs:** `-loop 1 -t $DUR` on the image, `d=$DUR` on `color=` sources, `shortest=1` on the final overlay. Otherwise ffmpeg runs forever.
 - **Instagram feed and carousel videos must be at least 3s.** Stretch short clips with `setpts=2*PTS` + `atempo=0.5` and present it as a slow-motion replay.
-- **Grid crop:** the profile grid crops Reels at the top and bottom. Tell the user to pick the cover frame.
+- **Grid crop:** the profile grid shows every Reel (and its cover) as a **3:4 centre crop**: only y 240–1680 of a 1080x1920 frame. Text above or below that gets cut ("NOW I AM" lost its top, a FULL TIME kicker vanished). The grid also draws the view count bottom-left and the Reel icon top-right. Format I keeps all text in y 300–1180.
 - **Copyrighted audio** in supplied clips may be muted by Instagram. Suggest library audio as a fallback.
 - **Higgsfield:** the sandbox usually can't PUT to `upload.higgsfield.ai` or download from its CloudFront CDN. Use `media_upload_widget` for inputs. Results can only be shown in the widget, and Claude cannot view them, so ask the user to check faces, text and limbs before posting. Preflight `get_cost:true`. If a batch submission times out, check `balance` and history before resubmitting so the user isn't charged twice. If a preset recommendation blocks submission, pass the returned `declined_preset_id`.
 - **AI and text:** never let an image or video model render scores or names on a final asset. Render them in code (HTML or EffectCraft text layers).
