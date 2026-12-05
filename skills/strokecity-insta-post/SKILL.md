@@ -1,6 +1,6 @@
 ---
 name: "strokecity-insta-post"
-description: "Make on-brand Stroke City FC Instagram posts, Reels, stories and carousels (score cards, matchday, signings, video slides, and editorial words-behind-the-players photo posts, good-vibes carousels, weather/called-off posts, and a matching cover image for every Reel) in the editorial purple/gold/carbon style: full-bleed photos, huge type behind the players, no banners or frames."
+description: "Make on-brand Stroke City FC Instagram posts, Reels, stories and carousels (score cards, matchday, signings, video slides, and editorial words-behind-the-players photo posts, good-vibes carousels, weather/called-off posts, AI-generated narrative Reels with a full cinematic shot plan, and a matching cover image for every Reel) in the editorial purple/gold/carbon style: full-bleed photos, huge type behind the players, no banners or frames."
 ---
 
 # /strokecity-insta-post
@@ -74,6 +74,7 @@ Cheeky, laddish, self-aware double-entendre (the club name is the joke). Keep it
 5. **Composite** with ffmpeg (section 5), or animate and assemble with EffectCraft and FilmCraft (section 7).
 6. **Check every output.** Read a downscaled frame or a contact sheet. Look for text touching the canvas edge, words orphaned on their own line, faces covered, and progress bars that don't animate. Fix, re-render and check again before sending.
 7. **Deliver** with SendUserFile, plus a ready-to-paste caption in the brand voice and one-line posting tips (crop/cover warnings). When an engine was used, also deliver its project file (`.ecproj` / `.fcproj` / `.psd` / `.lcpreset`) so the user can tweak it in the app.
+   **Any Reel with Higgsfield footage** follows format J: the shot plan table (camera, lens, move, light, timing for every shot) comes first and is shown to the user before any paid generation, and every prompt is built from its row.
    **Every Reel also ships a cover** (format I): `cover.png` (1080x1920) + `cover-grid-preview.jpg` (its 3:4 grid crop), saved next to the Reel.
 
 ---
@@ -172,7 +173,7 @@ Why: the profile grid crops Reels to 3:4, and covers made from video frames had 
 | Rule + caption | `That's tough, boys.` | neon rule 150px, Barlow 600 40px |
 | Hashtag | `#GETSTROKED` (default) | Barlow 600 28px lilac glow |
 
-**Photo:** a full-bleed, lightly graded frame **from the Reel itself** (ffmpeg: `scale=1080:1920:flags=lanczos,curves=all='0/0.035 0.5/0.5 1/0.97',colorbalance=bs=0.025,eq=saturation=0.95,noise=alls=5:allf=u`). Use the raw clip rather than the edit when the edit has burned-in captions. Faces must sit **below y 1180**, because the text block fills the top. When the subject is high in the frame, set `dy` (px) to slide the photo down: its top fades into a blurred copy of itself. Raise `fade` (default 280, in the photo's own pixels) to hide a burned-in badge near the top. A dark purple shade runs to about y 1250 so the type always reads. Only `People/strokers` faces may be prominent; never pick a frame featuring Osian, Theo or Zanny.
+**Photo:** a full-bleed, lightly graded frame **from the Reel itself** (ffmpeg: `scale=1080:1920:flags=lanczos,curves=all='0/0.035 0.5/0.5 1/0.97',colorbalance=bs=0.025,eq=saturation=0.95,noise=alls=5:allf=u`). Use the raw clip rather than the edit when the edit has burned-in captions. Faces must sit **below y 1180**, because the text block fills the top. When the subject is high in the frame, set `dy` (px) to slide the photo down: its top fades into a blurred copy of itself. Raise `fade` (default 280, in the photo's own pixels) to hide a burned-in badge near the top. A dark purple shade runs to about y 1250 so the type always reads. Only `People/strokers` faces may be prominent; never pick a frame featuring non-players.
 
 **Render** (from the session folder with `node_modules`, Node 22):
 ```bash
@@ -185,6 +186,54 @@ ffmpeg -y -i cover.png -vf "crop=1080:1440:0:240,scale=540:720" cover-grid-previ
 **Check:** read `cover-grid-preview.jpg`. All text must be whole, no face may be under text, and nothing may sit where the view count (bottom-left) or Reel icon (top-right) goes. For several covers, also make a mock 3-column grid with existing feed tiles and check that crest, kicker and headline line up across tiles.
 
 **Posting:** on the Reel, ⋯ → Edit → Edit cover → add from camera roll → `cover.png`, and keep the centred profile-grid crop. This works on already-posted Reels, so old Reels can be retro-fitted.
+
+### J. AI-generated narrative Reel (Higgsfield shot plan → prompts)
+Use for any Reel whose footage is generated (Seedance and similar): parodies, skits, matchday hype films. Taner wants every shot planned like a real shoot, and he wants to **see the plan**: camera, lens, move, light and timing for each shot, before any credits are spent. Load the `cine-director` skill for the craft vocabulary if it's available. **Reference builds:** `Instaposts/2026-12-06 Crotchdale/reel-strokenheimer/` (STROKENHEIMER, an Oppenheimer parody; `shot-plan.md` + `prompts.json`) and `Instaposts/2026-11-29 Beavers/reel-beaver-alarm/`.
+
+**Step 1: beats.** One line per beat with the feeling it should land (absurd gravitas → the joke lands → dread → release → celebration). Mark **the turn** (where the music or the mood flips) and the end-card shot.
+
+**Step 2: shot plan table.** One row per shot, all columns filled. This table is the deliverable the user approves.
+
+| Shot | Dur | Size / angle | Movement | Lens | Camera + stock | Light | Framing / action | Sound | Why |
+|---|---|---|---|---|---|---|---|---|---|
+| A1 | 6s | Medium-wide / eye level | Slow dolly push-in | 35mm | Alexa 65, Hasselblad Prime 65, Kodak Double-X 5222 B&W | One practical pendant lamp, hard, haze | The lead's back to camera at the DR. STROKENHEIMER board, finishes a line, turns to stare into the lens | Chalk, floorboards, lamp hum | Plants the "genius" + the title |
+| F1 | 4.5s | Wide / low, from the table end | Locked-off (tripod) | 24mm | Alexa Mini LF, Signature Primes | Foggy dawn, backlit | Committee in suits at a table on the touchline; One member whispers "Three… two… one…"; the lead far off at 45° to the ball | Wind, crows, whisper with PA echo | Dread before the turn |
+| F2 | 3.5s | Medium full / ground level, side-on | Tracking alongside, real-time | 50mm | Alexa Mini LF, Signature Primes | Same dawn | Curved 4-step run-up, plants left foot, inside-of-the-foot strike, follow-through; ball lifts with spin toward the goal | Studs on wet grass, one deep thud | The trigger |
+| G1 | 5s | Medium-wide / low, behind the net | Locked-off | 85mm | Alexa Mini LF, Signature Primes | Dawn fog | Ball visible the whole way from his boot, bending into the top corner; net bulges; practical purple smoke charge | Whistle, swish, whoomp | The payoff, physics readable |
+
+Then add, under the table:
+- **Camera path & timing:** a short paragraph on how the moves flow into each other and how long each holds (for example "slow push-in 6s to establish → locked-off dread 4.5s → real-time tracking strike 3.5s → static long-lens payoff").
+- **Monotony check:** no three shots in a row share size + move.
+- **Continuity check:** where the cut is a match on action (strike → ball in flight), the next shot starts where the last one ended. Spell out the ball, body or prop path so nothing appears from nowhere.
+- **Music map:** where each track enters and exits, and what lands on the turn.
+
+**Step 3: plug each row into its Higgsfield prompt.** The prompt is built from the row, in this order, every time:
+```
+STYLE: 9:16 vertical. Shot on <camera body> with <lens series>, <film stock / grade>: organic grain, halation, natural skin texture with pores, practical motivated light only, 24 fps with natural 180-degree-shutter motion blur. Real footage from a <genre>; not CGI, no beauty smoothing.
+CHARACTERS: <Name> = image N; his face must look exactly like the real person in his reference photo. <wardrobe>.
+SCENE: <location> from image M (plate with no people), exactly as in image M.
+CUT 1 - <size>, <lens>mm lens, <angle>, <movement>, <duration> seconds: <one clear action, physically spelled out>.
+SOUND: <diegetic sound, dialogue in quotes>. No music.
+CONSTRAINTS: no on-screen text or subtitles, no logos except on the kit, nothing on heads, no extra people, realistic physics, natural lip-sync.
+```
+One generation may hold two CUTs when they share a location (F1 + F2 above). Keep one action per cut.
+
+**Look presets (named gear is what kills the AI look):**
+| Look | Camera + lens | Stock / grade |
+|---|---|---|
+| Prestige B&W drama | ARRI Alexa 65 + Hasselblad Prime 65 | Kodak Double-X 5222 |
+| Naturalistic colour | ARRI Alexa Mini LF + Signature Primes | Muted true-to-life colour, slightly underexposed, no HDR |
+| Macro / slow-motion insert | Phantom Flex4K + Laowa 24mm probe | Black void, practical fire or smoke |
+| Phone / vlog bit | iPhone handheld, 1x main lens | Natural phone look, slight shake |
+
+**Rules learned the hard way:**
+- **Plates first:** generate empty location plates (GPT Image, same camera + stock words, real wear and imperfections, *no people*), check them, then reuse them as image refs in every shot set there.
+- **Likeness:** tight 1024² face crops from `People/strokers/<Name>/refs/`. Say "must look exactly like the real person in his reference photo". No hair, emotion or expression descriptors, nothing on heads, and at most about 3 faces sharing a close shot. Never non-players.
+- **Effects are practical:** a burning ball, an air-mortar smoke charge, real flame. Never "glowing energy" or "CG particles".
+- **Physics in words:** describe the run-up angle, plant foot, contact surface, ball path and where it lands. Vague action gives a right-angle run at the ball and a ball that appears in the net.
+- **Readable text** (titles, cards, phone screens, chalk you can't fix) is rendered in code and laid over the clip, never drawn by the model.
+- **Cost + ask:** Seedance 2.5 `omni_reference`, `draft:true`, 480p, native audio costs about 3 credits per second. Quote the total from the table's durations and ask before generating. Higgsfield runs 3 jobs at once, and "Out of credits" usually means that limit. Finalise at 1080p via `draft_job_id` (within 7 days) only if asked.
+- **Deliver** `shot-plan.md` (the table, path & timing, music map, job ids) and `prompts.json` (one prompt per row) with the Reel, the edit project and its cover (format I).
 
 ---
 
