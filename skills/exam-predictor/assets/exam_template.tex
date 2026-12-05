@@ -1,0 +1,57 @@
+% exam-predictor template. build_pdfs.py fills the %%PLACEHOLDERS%% and
+% compiles twice: \solutionsfalse (questions) and \solutionstrue (solutions).
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpazo}
+\usepackage[T1]{fontenc}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newif\ifsolutions
+%%SOLUTIONSWITCH%%
+
+\definecolor{solbg}{RGB}{243,246,250}
+\definecolor{solrule}{RGB}{40,80,140}
+\definecolor{notebg}{RGB}{255,248,230}
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small %%COURSE%% --- Mock %%MOCK%%\ifsolutions\ (with solutions)\fi}
+\rhead{\small Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- question macros ----
+\newcounter{qnum}
+\newcounter{pnum}[qnum]
+\newcommand{\question}[1][]{\stepcounter{qnum}\par\vspace{10pt}%
+  {\large\bfseries Question \theqnum}\ifx&#1&\else\hfill{\small [#1 marks]}\fi\par\vspace{2pt}}
+\newcommand{\qpart}[2]{\stepcounter{pnum}\par\vspace{4pt}%
+  \noindent\hangindent=2em\hangafter=0\makebox[0pt][r]{\textbf{(\alph{pnum})}\hspace{0.6em}}#2\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill\textbf{[#1]}\par}
+\newcommand{\solution}[1]{\ifsolutions\par
+  \begin{tcolorbox}[enhanced,breakable,colback=solbg,colframe=solrule,boxrule=0pt,
+     leftrule=2.5pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+     before skip=6pt,after skip=10pt]
+  {\small\bfseries\color{solrule} Solution (\alph{pnum})}\par\vspace{2pt}#1
+  \end{tcolorbox}\fi}
+\newcommand{\markscheme}[1]{\ifsolutions\par{\small\itshape Marks: #1}\par\fi}
+\newcommand{\examnote}[1]{\ifsolutions\par\begin{tcolorbox}[colback=notebg,colframe=notebg!60!orange,
+  boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,top=3pt,bottom=3pt]{\small\textbf{Examiner's note.} #1}\end{tcolorbox}\fi}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries %%COURSE%% \quad %%TITLE%%}\par\vspace{6pt}
+{\large Predicted mock paper %%MOCK%%\ifsolutions\ --- worked solutions\fi}\par\vspace{4pt}
+{\small Time allowed: %%DURATION%% \quad Total: %%TOTAL%% marks}\par\vspace{8pt}
+\fbox{\parbox{0.86\textwidth}{\small Answer \textbf{all} questions. Marks for each part are shown in square brackets.
+This is a predicted practice paper written from past papers and homework; it is \textbf{not} an official examination paper
+and none of its questions are taken from past papers.}}
+\end{center}
+\vspace{6pt}
+%%BODY%%
+\end{document}
