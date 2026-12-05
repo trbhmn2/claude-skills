@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Format I: Reel cover, 1080x1920. All text lives in y 300-1180 so the profile grid's 3:4 centre crop (y 240-1680) never cuts it. */
+@font-face{font-family:Bebas;src:url(node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;src:url(node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2);font-weight:600}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#08070C;color:#fff}
+.bg,.fg{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.bg{filter:blur(36px) brightness(.55);transform:scale(1.25)}
+.fg{transform-origin:50% 100%}
+.shadeT{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,8,22,.9) 0,rgba(12,8,22,.8) 30%,rgba(12,8,22,.55) 52%,rgba(12,8,22,.15) 64%,transparent 70%)}
+.shadeB{position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(to top,rgba(8,7,12,.55),transparent)}
+.col{position:absolute;left:60px;right:60px;top:300px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.col>*{white-space:nowrap}
+.crest{width:84px;height:98px;filter:drop-shadow(0 0 14px rgba(138,61,220,.9))}
+.kick{font:400 60px/1 Bebas;letter-spacing:.04em;margin-top:22px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.kick b{font-weight:400;color:#F2D26E}
+.det{font:600 26px/1 Barlow;letter-spacing:.3em;margin-top:14px;color:#fff;text-shadow:0 2px 10px #000}
+.head{font:400 190px/.9 Bebas;margin-top:26px;letter-spacing:.01em;background:linear-gradient(180deg,#fff0b0 0%,#F2D26E 40%,#D6B04E 75%,#a8792a 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(138,61,220,.55)) drop-shadow(0 0 46px rgba(92,31,138,.85)) drop-shadow(0 6px 28px rgba(8,7,12,.45))}
+.num{font:400 260px/.9 Bebas;margin-top:10px;color:#5C1F8A;-webkit-text-stroke:6px #F2D26E;paint-order:stroke fill;filter:drop-shadow(0 0 22px rgba(138,61,220,.8))}
+.rule{width:150px;height:4px;margin-top:40px;background:#b06cff;box-shadow:0 0 12px 3px #8a3ddc,0 0 30px 6px rgba(92,31,138,.9)}
+.cap{font:600 40px/1.15 Barlow;margin-top:18px;text-shadow:0 2px 12px #000}
+.tag{font:600 28px/1 Barlow;letter-spacing:.3em;margin-top:18px;color:#e6c8ff;text-shadow:0 0 14px #8a3ddc,0 2px 10px #000}
+</style></head><body>
+<img class="bg" id="bg"><img class="fg" id="fg"><div class="shadeT"></div><div class="shadeB"></div>
+<div class="col" id="col">
+<svg class="crest" viewBox="0 0 120 140"><path d="M10,8 L110,8 L110,70 Q110,112 60,134 Q10,112 10,70 Z" fill="#fff" stroke="#D6B04E" stroke-width="7"/><clipPath id="sh"><path d="M14,12 L106,12 L106,70 Q106,109 60,130 Q14,109 14,70 Z"/></clipPath><g clip-path="url(#sh)"><rect x="14" y="12" width="92" height="22" fill="#fff"/><rect x="26" y="34" width="16" height="100" fill="#5C1F8A"/><rect x="52" y="34" width="16" height="100" fill="#5C1F8A"/><rect x="78" y="34" width="16" height="100" fill="#5C1F8A"/></g><text x="60" y="28" text-anchor="middle" font-family="Bebas" font-size="17" fill="#5C1F8A">STROKE CITY</text><rect x="40" y="76" width="40" height="17" fill="#fff"/><text x="60" y="90" text-anchor="middle" font-family="Bebas" font-size="16" fill="#5C1F8A">1969</text></svg>
+</div>
+<script>
+// window.SPEC = {photo, scale=1, dx=0, dy=0, fade=280, kicker (may contain <b>vs</b>), detail, headline, number, caption, hashtag}; empty slots collapse.
+const S=window.SPEC, col=document.getElementById('col');
+for(const id of ['bg','fg']) document.getElementById(id).src=S.photo;
+const fg=document.getElementById('fg');
+fg.style.transform=`translate(${S.dx||0}px,${S.dy||0}px) scale(${S.scale||1})`;
+// mask is in the image's own (pre-transform) space: its top fades into the blurred backdrop; raise fade (px, default 280) to hide a burned-in top badge
+if(S.dy>0){const f=S.fade||280,m=`linear-gradient(to bottom,transparent 0,transparent ${f-220}px,#000 ${f}px)`;fg.style.maskImage=m;fg.style.webkitMaskImage=m}
+const add=(cls,html)=>{if(!html)return;const d=document.createElement('div');d.className=cls;d.innerHTML=html;col.appendChild(d);return d};
+add('kick',S.kicker);add('det',S.detail);add('head',S.headline);add('num',S.number);
+if(S.caption){add('rule',' ');add('cap',S.caption)}
+add('tag',S.hashtag||'#GETSTROKED');
+// shrink (never grow) any line wider than the 960px column
+document.fonts.ready.then(()=>{for(const el of col.children){const w=el.scrollWidth;if(w>960){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(fs*960/w)+'px'}}document.body.dataset.ready=1});
+</script></body></html>
